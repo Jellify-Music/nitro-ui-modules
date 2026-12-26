@@ -16,9 +16,10 @@ public protocol HybridSleepTimerSpec_protocol: HybridSleepTimerSpec_base, Hybrid
   var endTimestamp: Double? { get }
 
   // Methods
-  func startAfter(milliseconds: Double, onEnd: any Callback<(), Void>) throws -> Void
-  func startAt(timestamp: Double, onEnd: any Callback<(), Void>) throws -> Void
+  func startAfter(milliseconds: Double) throws -> Void
+  func startAt(timestamp: Double) throws -> Void
   func cancel() throws -> Void
+  func addOnEndedListener(listener: any Callback<(/* millisecondsLate */ Double), Void>) throws -> ListenerSubscription
 
   // Static Properties
 

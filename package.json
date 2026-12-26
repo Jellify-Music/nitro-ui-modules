@@ -19,5 +19,12 @@
     "specs": "bun run --filter './packages/*' specs",
     "typecheck": "bun run --filter '*' typecheck",
     "example": "bun run --cwd apps/nitro-ui-example"
+  },
+  "overrides": {
+    "nitro-ui-core": "0.8.0",
+    "nitro-ui-renderer": "0.8.0"
+  },
+  "patchedDependencies": {
+    "nitro-ui-player@0.2.0": "patches/nitro-ui-player@0.2.0.patch"
   }
 }

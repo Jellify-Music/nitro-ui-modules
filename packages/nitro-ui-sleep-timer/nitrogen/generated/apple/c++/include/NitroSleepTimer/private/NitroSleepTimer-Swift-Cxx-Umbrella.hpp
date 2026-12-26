@@ -30,4 +30,5 @@
 #include <NitroSleepTimer/private/HybridSleepTimerSpec_cxx-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
 #include <NitroModules/Callback.hpp>
+#include <NitroSleepTimer/private/ListenerSubscription-Swift.hpp>
 #include <NitroModules/Result.hpp>

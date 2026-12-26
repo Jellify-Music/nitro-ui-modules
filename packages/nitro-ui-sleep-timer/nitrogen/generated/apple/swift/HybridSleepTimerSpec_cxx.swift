@@ -7,6 +7,7 @@
 internal import NitroModules
 internal import CxxStdlib
 internal import NitroSleepTimerAppleCxx
+internal import NitroModulesAppleCxx
 
 /**
  * A class implementation that bridges HybridSleepTimerSpec over to C++.
@@ -134,18 +135,18 @@ public final class HybridSleepTimerSpec_cxx {
 
   // Methods
 
-  public final func startAfter(milliseconds: Double, onEnd: UnsafeRawPointer) -> bridge.Result_void {
+  public final func startAfter(milliseconds: Double) -> bridge.Result_void {
     do {
-      try __implementation.startAfter(milliseconds: milliseconds, onEnd: onEnd.load(as: margelo.nitro.sleeptimer.swift_bridge.Callback_void.self))
+      try __implementation.startAfter(milliseconds: milliseconds)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func startAt(timestamp: Double, onEnd: UnsafeRawPointer) -> bridge.Result_void {
+  public final func startAt(timestamp: Double) -> bridge.Result_void {
     do {
-      try __implementation.startAt(timestamp: timestamp, onEnd: onEnd.load(as: margelo.nitro.sleeptimer.swift_bridge.Callback_void.self))
+      try __implementation.startAt(timestamp: timestamp)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
@@ -155,6 +156,18 @@ public final class HybridSleepTimerSpec_cxx {
   public final func cancel() -> bridge.Result_void {
     do {
       try __implementation.cancel()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func addOnEndedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.addOnEndedListener(listener: listener.load(as: margelo.nitro.sleeptimer.swift_bridge.Callback_void_double.self))
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

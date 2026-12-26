@@ -1,8 +1,9 @@
 # nitro-ui-sleep-timer
 
-A sleep timer for [NitroUI](https://nitro-ui.com). It calls back once, after a duration or at a set time, so a music app can pause its player.
+A sleep timer for [NitroUI](https://nitro-ui.com), with Swift, Kotlin and JavaScript APIs. It ends once, after a duration or at a set time, and calls your code. The typical use is to pause music.
 
-The operating system holds the deadline. Nothing polls or ticks while the timer waits.
+- **No polling.** The operating system holds the deadline. Nothing ticks while the timer waits.
+- **Works without JavaScript.** The app has one timer, and native code owns it. Start it from JavaScript, and your Swift or Kotlin listener still runs after JavaScript has stopped.
 
 ## Install
 
@@ -18,40 +19,85 @@ On Android 12 and 13, exact alarms need a permission. Without it, the timer can 
 <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="33" />
 ```
 
-## Use
+## Pause music when the timer ends
+
+Add a native listener when the app launches. It runs in the background, whether or not JavaScript is running.
+
+On iOS, in `AppDelegate.swift`:
+
+```swift
+import NitroSleepTimer
+
+// In application(_:didFinishLaunchingWithOptions:)
+SleepTimer.shared.addOnEndedListener { secondsLate in
+  guard secondsLate < 10 else { return }
+  player.pause()
+}
+```
+
+On Android, in your `Application` class. Set its name as `android:name` on `<application>` in the manifest.
+
+```kotlin
+import com.margelo.nitro.sleeptimer.SleepTimer
+
+class MainApplication : Application() {
+  override fun onCreate() {
+    super.onCreate()
+    SleepTimer.addOnEndedListener { late ->
+      if (late < 10.seconds) player.pause()
+    }
+  }
+}
+```
+
+Check how late the timer is before you pause. If the user pauses the music early, the system can suspend the app past the deadline. The timer then ends when the app wakes up, which can be the moment the user presses play again. A playing app isn't suspended, so a late timer means nothing was playing at the deadline.
+
+The [example app](../../apps/nitro-ui-example) does this with `nitro-ui-player`.
+
+## Start and cancel the timer
+
+All three APIs control the same timer. Starting it again replaces the running one. Call the Swift and Kotlin APIs on the main thread.
 
 ```ts
 import { SleepTimer } from 'nitro-ui-sleep-timer'
 
-// Keep the timer outside your components. It is canceled when it is garbage-collected.
-const sleepTimer = new SleepTimer()
+SleepTimer.startAfter(30 * 60_000) // in 30 minutes
 
-// In 30 minutes
-sleepTimer.startAfter(30 * 60_000, () => player.pause())
-
-// At a set time
 const date = new Date(2027, 11, 23, 22, 0)
-sleepTimer.startAt(date.getTime(), () => player.pause())
+SleepTimer.startAt(date.getTime()) // at a set time
 
-sleepTimer.endTimestamp // when it ends, or undefined
-sleepTimer.cancel()
+SleepTimer.endTimestamp // when it ends, or undefined
+SleepTimer.cancel()
+
+// Updates the UI. It runs only while JavaScript does.
+const subscription = SleepTimer.addOnEndedListener((millisecondsLate) => {})
+subscription.remove()
 ```
 
-Each `SleepTimer` runs one timer. Starting it again replaces the running one.
+```swift
+try SleepTimer.shared.start(after: 30 * 60)
+try SleepTimer.shared.start(at: date)
+SleepTimer.shared.endDate
+SleepTimer.shared.cancel()
+```
 
-## When the callback runs
+```kotlin
+SleepTimer.startAfter(context, 30.minutes)
+SleepTimer.startAt(context, instant)
+SleepTimer.endTime
+SleepTimer.cancel()
+```
 
-The callback is JavaScript, so your app's process has to be alive to run it.
+## When native listeners run
 
 | Your app | iOS | Android |
 | --- | --- | --- |
 | Open, or playing audio in the background | On time, within about a second | On time |
-| In the background without audio | When the user returns, because iOS suspends the app | On time, or when the system next lets the app run |
-| Closed or killed by the system | Never | Never |
+| Swiped away while audio plays | Never, because iOS ends the app and its audio | On time, if a media service keeps playing |
+| In the background without audio | Late, when the app next wakes up | On time, or late if the system froze the app |
+| Ended by the system | Never | Never |
 
-For music, the app needs the `audio` background mode on iOS and a `mediaPlayback` foreground service on Android. Your player normally sets these up. No iOS API runs an app's code at an exact time while the app is suspended. If you need to reach the user days later, schedule a notification instead.
-
-On Android, NitroUI stops JavaScript when its Activity is destroyed, for example when the user swipes the app away. The timer doesn't call back after that, even if a media service keeps playing.
+Playing audio in the background needs the `audio` background mode on iOS and a `mediaPlayback` foreground service on Android. No iOS API runs an app's code at an exact time while the app is suspended. To reach the user days later, schedule a notification instead.
 
 ## How it works
 

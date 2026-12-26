@@ -10,7 +10,8 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
-#include <NitroSleepTimer/private/JCallback_void.hpp>
+#include <NitroSleepTimer/private/JListenerSubscription.hpp>
+#include <NitroSleepTimer/private/JCallback_void_double.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -31,6 +32,7 @@ namespace margelo::nitro::sleeptimer {
       clazz.registerHybridMethod("startAfter", &JHybridSleepTimerSpec::startAfter);
       clazz.registerHybridMethod("startAt", &JHybridSleepTimerSpec::startAt);
       clazz.registerHybridMethod("cancel", &JHybridSleepTimerSpec::cancel);
+      clazz.registerHybridMethod("addOnEndedListener", &JHybridSleepTimerSpec::addOnEndedListener);
       clazz.registerHybridConstructor(&JHybridSleepTimerSpec::constructor);
     });
     return hybridClass;
@@ -77,17 +79,22 @@ namespace margelo::nitro::sleeptimer {
   }
 
   // Methods
-  void JHybridSleepTimerSpec::startAfter(jdouble milliseconds, const jni::local_ref<JCallback<margelo::nitro::sleeptimer::JCallback_void::JavaPart>>& onEnd) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* milliseconds */, jni::alias_ref<JCallback<margelo::nitro::sleeptimer::JCallback_void::JavaPart>> /* onEnd */)>("startAfter");
-    __method(_javaPart, CxxPart::getClass(), milliseconds, onEnd);
+  void JHybridSleepTimerSpec::startAfter(jdouble milliseconds) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* milliseconds */)>("startAfter");
+    __method(_javaPart, CxxPart::getClass(), milliseconds);
   }
-  void JHybridSleepTimerSpec::startAt(jdouble timestamp, const jni::local_ref<JCallback<margelo::nitro::sleeptimer::JCallback_void::JavaPart>>& onEnd) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* timestamp */, jni::alias_ref<JCallback<margelo::nitro::sleeptimer::JCallback_void::JavaPart>> /* onEnd */)>("startAt");
-    __method(_javaPart, CxxPart::getClass(), timestamp, onEnd);
+  void JHybridSleepTimerSpec::startAt(jdouble timestamp) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* timestamp */)>("startAt");
+    __method(_javaPart, CxxPart::getClass(), timestamp);
   }
   void JHybridSleepTimerSpec::cancel() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("cancel");
     __method(_javaPart, CxxPart::getClass());
+  }
+  jni::local_ref<JListenerSubscription> JHybridSleepTimerSpec::addOnEndedListener(const jni::local_ref<JCallback<margelo::nitro::sleeptimer::JCallback_void_double::JavaPart>>& listener) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::sleeptimer::JCallback_void_double::JavaPart>> /* listener */)>("addOnEndedListener");
+    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
+    return __result;
   }
 
 } // namespace margelo::nitro::sleeptimer

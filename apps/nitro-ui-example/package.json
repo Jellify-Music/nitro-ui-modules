@@ -14,7 +14,8 @@
     "nitro-ui-renderer": "0.8.0",
     "nitro-ui-cli": "0.8.0",
     "react": "19.3.0",
-    "nitro-ui-sleep-timer": "workspace:*"
+    "nitro-ui-sleep-timer": "workspace:*",
+    "nitro-ui-player": "0.2.0"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

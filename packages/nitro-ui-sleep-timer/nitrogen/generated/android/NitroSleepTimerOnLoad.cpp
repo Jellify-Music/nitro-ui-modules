@@ -9,11 +9,13 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <NitroSleepTimer/private/JHybridSleepTimerSpec.hpp>
 #include <NitroSleepTimer/private/JCallback_void.hpp>
+#include <NitroSleepTimer/private/JCallback_void_double.hpp>
 
 namespace margelo::nitro::sleeptimer {
   void registerAllNatives() {
     margelo::nitro::sleeptimer::JHybridSleepTimerSpec::CxxPart::registerNatives();
     margelo::nitro::sleeptimer::JCallback_void::registerNatives();
+    margelo::nitro::sleeptimer::JCallback_void_double::registerNatives();
 
     HybridClassRegistry::registerHybridClass("sleeptimer.SleepTimer", JHybridSleepTimerSpec::Class::get());
   }

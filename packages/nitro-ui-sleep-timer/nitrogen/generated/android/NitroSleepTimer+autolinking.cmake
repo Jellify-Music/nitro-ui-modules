@@ -14,7 +14,9 @@ target_include_directories(NitroSleepTimer PRIVATE
 target_sources(NitroSleepTimer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/NitroSleepTimerOnLoad.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_double.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridSleepTimerSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JListenerSubscription.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/NitroSleepTimerCxxModule.cpp"
 )
 

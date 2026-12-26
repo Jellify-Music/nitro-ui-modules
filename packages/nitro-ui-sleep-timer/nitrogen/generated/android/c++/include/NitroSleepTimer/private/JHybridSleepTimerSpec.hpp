@@ -16,7 +16,8 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
-#include <NitroSleepTimer/private/JCallback_void.hpp>
+#include <NitroSleepTimer/private/JListenerSubscription.hpp>
+#include <NitroSleepTimer/private/JCallback_void_double.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroSleepTimer/private/JHybridSleepTimerSpec.hpp>
 #include <memory>
@@ -72,9 +73,10 @@ namespace margelo::nitro::sleeptimer {
 
   public:
     // Methods
-    void startAfter(jdouble milliseconds, const jni::local_ref<JCallback<margelo::nitro::sleeptimer::JCallback_void::JavaPart>>& onEnd);
-    void startAt(jdouble timestamp, const jni::local_ref<JCallback<margelo::nitro::sleeptimer::JCallback_void::JavaPart>>& onEnd);
+    void startAfter(jdouble milliseconds);
+    void startAt(jdouble timestamp);
     void cancel();
+    jni::local_ref<JListenerSubscription> addOnEndedListener(const jni::local_ref<JCallback<margelo::nitro::sleeptimer::JCallback_void_double::JavaPart>>& listener);
 
   public:
     // Constructor and static members

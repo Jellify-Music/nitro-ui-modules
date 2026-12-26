@@ -16,10 +16,10 @@ export function Button({ label, onPress }: ButtonProps) {
   return (
     <View
       style={{ cornerRadius: 12, background: 'rgba(120, 120, 128, 0.16)' }}
-      layout={{ marginTop: 12, paddingVertical: 14, paddingHorizontal: 20, alignItems: 'center' }}
+      layout={{ marginTop: 12, paddingVertical: 14, paddingHorizontal: 20 }}
       gestureRecognizers={gestures}
     >
-      <Text color={colorScheme === 'dark' ? 'white' : 'black'}>{label}</Text>
+      <Text textAlign="center" color={colorScheme === 'dark' ? 'white' : 'black'}>{label}</Text>
     </View>
   )
 }

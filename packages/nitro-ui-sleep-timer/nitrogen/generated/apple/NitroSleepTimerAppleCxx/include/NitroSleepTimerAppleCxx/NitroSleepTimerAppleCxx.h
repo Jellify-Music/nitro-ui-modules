@@ -13,6 +13,8 @@ namespace NitroSleepTimer { class HybridSleepTimerSpec_cxx; }
 namespace swift { template <class T> class Optional; }
 #endif
 #include <NitroModules/Callback.hpp>
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace NitroSleepTimer { class ListenerSubscription; }
 #include <NitroModules/Result.hpp>
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridSleepTimerSpecSwift` to properly resolve imports.
@@ -35,5 +37,8 @@ namespace margelo::nitro::sleeptimer::swift_bridge {
   using Callback_void = Callback<void()>;
   Result<void, margelo::nitro::sleeptimer::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
   Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::sleeptimer::swift_bridge::ResultTag>()> closure);
+  using Callback_void_double = Callback<void(double)>;
+  Result<void, margelo::nitro::sleeptimer::swift_bridge::ResultTag> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept;
+  Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::sleeptimer::swift_bridge::ResultTag>(double param0)> closure);
   using Result_void_ = Result<void*, margelo::nitro::sleeptimer::swift_bridge::ResultTag>;
 } // namespace margelo::nitro::sleeptimer::swift_bridge

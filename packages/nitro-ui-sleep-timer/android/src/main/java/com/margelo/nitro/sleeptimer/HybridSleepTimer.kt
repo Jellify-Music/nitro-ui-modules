@@ -5,69 +5,54 @@ import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
 import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.core.callOnUI
-import java.lang.ref.WeakReference
-import kotlin.math.ceil
+import java.time.Instant
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.DurationUnit
 
+/** The JavaScript API of [SleepTimer]. Closing the JavaScript runtime removes its listeners, not the timer. */
 class HybridSleepTimer : HybridSleepTimerSpec(), AutoCloseable {
   init {
     RuntimeResources.register(this)
   }
 
-  private var alarm: SleepAlarm? = null
+  private val removers = mutableSetOf<() -> Unit>()
 
   override val endTimestamp: Double?
-    get() = alarm?.let { (System.currentTimeMillis() + it.millisecondsRemaining).toDouble() }
+    get() = SleepTimer.endTime?.toEpochMilli()?.toDouble()
 
-  override fun startAfter(milliseconds: Double, onEnd: Callback<() -> Unit>) {
-    require(milliseconds > 0 && milliseconds <= MAXIMUM_MILLISECONDS) {
-      "Expected a positive, finite number of milliseconds, but received $milliseconds."
-    }
-    val clock = SleepClock.ELAPSED
-    start(clock, clock.now() + ceil(milliseconds).toLong(), onEnd)
+  override fun startAfter(milliseconds: Double) = SleepTimer.startAfter(context, milliseconds.milliseconds)
+
+  override fun startAt(timestamp: Double) {
+    require(timestamp.isFinite()) { "Expected a finite timestamp, but received $timestamp." }
+    SleepTimer.startAt(context, Instant.ofEpochMilli(timestamp.toLong()))
   }
 
-  override fun startAt(timestamp: Double, onEnd: Callback<() -> Unit>) {
-    val clock = SleepClock.WALL
-    require(timestamp > clock.now() && timestamp <= MAXIMUM_MILLISECONDS) {
-      "Expected a timestamp in the future, but received $timestamp."
-    }
-    start(clock, ceil(timestamp).toLong(), onEnd)
-  }
+  override fun cancel() = SleepTimer.cancel()
 
-  override fun cancel() {
-    alarm?.cancel()
-    alarm = null
+  override fun addOnEndedListener(listener: Callback<(Double) -> Unit>): ListenerSubscription {
+    val remove =
+      SleepTimer.addOnEndedListener { late ->
+        listener.callOnUI(late.toDouble(DurationUnit.MILLISECONDS), source = ErrorSource.TIMER)
+      }
+    removers.add(remove)
+    return ListenerSubscription(
+      Callback.native {
+        removers.remove(remove)
+        remove()
+      }
+    )
   }
 
   override fun close() = dispose()
 
   override fun dispose() {
     RuntimeResources.unregister(this)
-    cancel()
+    for (remove in removers) remove()
+    removers.clear()
     super.dispose()
   }
 
-  private fun start(clock: SleepClock, deadline: Long, onEnd: Callback<() -> Unit>) {
-    cancel()
-    // The system holds the alarm, so it must not keep this object alive.
-    val owner = WeakReference(this)
-    val next =
-      SleepAlarm(context, clock, deadline) {
-        val timer = owner.get()
-        if (timer != null) {
-          // Clear the alarm first, because the callback may start another one.
-          timer.alarm = null
-          onEnd.callOnUI(source = ErrorSource.TIMER)
-        }
-      }
-    alarm = next
-    next.start()
-  }
-
   companion object : HybridSleepTimerSpec.Companion {
-    // The latest time a JavaScript Date can hold. Far larger values would overflow the native clocks.
-    private const val MAXIMUM_MILLISECONDS = 8.64e15
-
     private lateinit var context: Context
 
     internal fun initialize(context: Context) {

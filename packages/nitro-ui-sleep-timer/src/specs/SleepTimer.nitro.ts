@@ -1,12 +1,13 @@
 import { Android, iOS, type HybridObject } from 'nitro-core'
+import type { ListenerSubscription } from './ListenerSubscription'
 
 export * from '#nitro/SleepTimer'
 
 /**
- * Calls back once at a chosen time, such as to pause music.
+ * Ends once at a chosen time, such as to pause music.
  *
- * The operating system holds the deadline, so nothing runs while the timer waits.
- * Keep a reference to the timer: it is canceled when JavaScript garbage-collects it.
+ * The app has one timer, and native code owns it. The operating system holds the deadline, so nothing runs while it
+ * waits. The timer keeps running when JavaScript stops, and JavaScript that starts later sees the running timer.
  */
 @Android({
   language: 'kotlin',
@@ -27,15 +28,23 @@ export declare class SleepTimer extends HybridObject {
    * Changing the device's clock doesn't change how long it takes.
    * Throws when `milliseconds` isn't a positive, finite number.
    */
-  startAfter(milliseconds: number, onEnd: () => void): void
+  startAfter(milliseconds: number): void
 
   /**
    * Starts a timer that ends at a time, replacing the running one. Pass a date as `date.getTime()`.
    * It follows the device's clock when that changes.
    * Throws when `timestamp` isn't in the future.
    */
-  startAt(timestamp: number, onEnd: () => void): void
+  startAt(timestamp: number): void
 
-  /** Cancels the running timer without calling back. Does nothing when no timer is running. */
+  /** Cancels the running timer without calling the listeners. Does nothing when none is running. */
   cancel(): void
+
+  /**
+   * Calls the listener when a timer ends, while JavaScript is running. Work that must always happen, such as pausing
+   * music, belongs in a Swift or Kotlin listener.
+   *
+   * `millisecondsLate` is large when the system had suspended the app at the deadline.
+   */
+  addOnEndedListener(listener: (millisecondsLate: number) => void): ListenerSubscription
 }

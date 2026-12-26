@@ -24,19 +24,15 @@ namespace margelo::nitro::sleeptimer {
 
   // Methods
 
-  void HybridSleepTimerSpecSwift::startAfter(double milliseconds, const Callback<void()>& onEnd) {
-    auto __result = ([&](const void* onEnd) {
-      return _swiftPart.startAfter(milliseconds, onEnd);
-    })(std::addressof(onEnd));
+  void HybridSleepTimerSpecSwift::startAfter(double milliseconds) {
+    auto __result = _swiftPart.startAfter(milliseconds);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
   }
 
-  void HybridSleepTimerSpecSwift::startAt(double timestamp, const Callback<void()>& onEnd) {
-    auto __result = ([&](const void* onEnd) {
-      return _swiftPart.startAt(timestamp, onEnd);
-    })(std::addressof(onEnd));
+  void HybridSleepTimerSpecSwift::startAt(double timestamp) {
+    auto __result = _swiftPart.startAt(timestamp);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -47,6 +43,18 @@ namespace margelo::nitro::sleeptimer {
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
+  }
+
+  ::NitroSleepTimer::ListenerSubscription HybridSleepTimerSpecSwift::addOnEndedListener(const Callback<void(double)>& listener) {
+    auto __result = ([&](const void* listener) {
+      return receiveSwiftResult<::NitroSleepTimer::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnEndedListener(listener, __onResult);
+      });
+    })(std::addressof(listener));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
   }
 
   // Constructor
@@ -65,6 +73,7 @@ namespace margelo::nitro::sleeptimer {
       clazz.registerHybridMethod("startAfter", &HybridSleepTimerSpecSwift::startAfter);
       clazz.registerHybridMethod("startAt", &HybridSleepTimerSpecSwift::startAt);
       clazz.registerHybridMethod("cancel", &HybridSleepTimerSpecSwift::cancel);
+      clazz.registerHybridMethod("addOnEndedListener", &HybridSleepTimerSpecSwift::addOnEndedListener);
       clazz.registerHybridConstructor(&HybridSleepTimerSpecSwift::constructor);
     });
     return hybridClass;

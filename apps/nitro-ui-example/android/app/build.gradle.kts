@@ -41,4 +41,5 @@ android {
 dependencies {
   val runtime = project(":runtime")
   implementation(runtime)
+  implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 }

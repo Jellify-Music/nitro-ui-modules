@@ -35,15 +35,19 @@ abstract class HybridSleepTimerSpec: HybridObject() {
   // Methods
   @DoNotStrip
   @Keep
-  abstract fun startAfter(milliseconds: Double, onEnd: Callback<() -> Unit>): Unit
+  abstract fun startAfter(milliseconds: Double): Unit
 
   @DoNotStrip
   @Keep
-  abstract fun startAt(timestamp: Double, onEnd: Callback<() -> Unit>): Unit
+  abstract fun startAt(timestamp: Double): Unit
 
   @DoNotStrip
   @Keep
   abstract fun cancel(): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun addOnEndedListener(listener: Callback<(millisecondsLate: Double) -> Unit>): ListenerSubscription
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

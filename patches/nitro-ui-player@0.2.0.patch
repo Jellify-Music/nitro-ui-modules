@@ -1,0 +1,13 @@
+diff --git a/node_modules/nitro-ui-player/ios/NativeTrackPlayer.swift b/ios/NativeTrackPlayer.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000000000000000000000000000..3eea01366c694199547611981eaa24d9ce2a011b2728ec95d3182ad5739867ad
+--- /dev/null
++++ b/ios/NativeTrackPlayer.swift
+@@ -0,0 +1,7 @@
++/// Controls the player from the app's own Swift code, without JavaScript.
++public enum NativeTrackPlayer {
++  public static func pause() {
++    let core = TrackPlayerCore.shared
++    core.playerQueue.async { core.pauseOnQueue() }
++  }
++}

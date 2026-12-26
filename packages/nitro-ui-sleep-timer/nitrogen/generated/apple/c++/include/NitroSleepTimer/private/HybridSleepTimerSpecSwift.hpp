@@ -58,9 +58,10 @@ namespace margelo::nitro::sleeptimer {
     // Properties
     swift::Optional<double> getEndTimestamp();
     // Methods
-    void startAfter(double milliseconds, const Callback<void()>& onEnd);
-    void startAt(double timestamp, const Callback<void()>& onEnd);
+    void startAfter(double milliseconds);
+    void startAt(double timestamp);
     void cancel();
+    ::NitroSleepTimer::ListenerSubscription addOnEndedListener(const Callback<void(double)>& listener);
     // Constructor
     static ::NitroSleepTimer::HybridSleepTimerSpec_cxx constructor();
 
