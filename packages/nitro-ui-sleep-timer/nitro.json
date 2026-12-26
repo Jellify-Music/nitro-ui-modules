@@ -1,0 +1,13 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
+  "cxxNamespace": ["sleeptimer"],
+  "apple": {
+    "moduleName": "NitroSleepTimer"
+  },
+  "android": {
+    "namespace": ["sleeptimer"],
+    "cxxLibName": "NitroSleepTimer"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

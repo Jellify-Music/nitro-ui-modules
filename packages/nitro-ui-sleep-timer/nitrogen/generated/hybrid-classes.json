@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "classes": {
+    "SleepTimer": {
+      "android": {
+        "implementation": {
+          "className": "HybridSleepTimer"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridSleepTimer"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

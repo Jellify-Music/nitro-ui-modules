@@ -1,0 +1,23 @@
+{
+  "name": "nitro-ui-modules",
+  "private": true,
+  "packageManager": "bun@1.4.2",
+  "workspaces": {
+    "packages": [
+      "packages/*",
+      "apps/*"
+    ],
+    "catalog": {
+      "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+      "nitro-ui-core": "0.8.0",
+      "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+      "typescript": "7.0.2"
+    }
+  },
+  "scripts": {
+    "postinstall": "bun run --cwd apps/nitro-ui-example prepare-native",
+    "specs": "bun run --filter './packages/*' specs",
+    "typecheck": "bun run --filter '*' typecheck",
+    "example": "bun run --cwd apps/nitro-ui-example"
+  }
+}

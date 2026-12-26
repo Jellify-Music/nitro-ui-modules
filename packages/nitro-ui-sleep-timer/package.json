@@ -1,0 +1,48 @@
+{
+  "name": "nitro-ui-sleep-timer",
+  "version": "0.1.0",
+  "description": "A sleep timer for NitroUI that waits on one native deadline instead of polling.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jellify-Music/nitro-ui-modules.git",
+    "directory": "packages/nitro-ui-sleep-timer"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "files": [
+    "src",
+    "ios",
+    "android/src",
+    "nitrogen/generated",
+    "nitro.json",
+    "Package.swift",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "specs": "bun run --bun nitrogen"
+  },
+  "nitroUI": {
+    "android": {
+      "activityInitializer": "com.margelo.nitro.sleeptimer.SleepTimerModule"
+    }
+  },
+  "dependencies": {
+    "nitro-core": "catalog:",
+    "nitro-ui-core": "catalog:"
+  },
+  "devDependencies": {
+    "nitrogen": "catalog:",
+    "typescript": "catalog:"
+  }
+}
